@@ -8,7 +8,8 @@
 <title>Fuga dos Zumbis</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:#060b18;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#060b18;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;overscroll-behavior:none}
+  #joyBase,.touchBtn,#btnCam,canvas{touch-action:none;-webkit-touch-callout:none}
   #game{position:fixed;inset:0}
   canvas{display:block}
   .hud{position:fixed;z-index:5;pointer-events:none}
@@ -37,6 +38,10 @@
   .touchBtn{position:fixed;z-index:6;width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(10,20,38,.62);color:#fff;font:900 12px/1.15 inherit;display:none;align-items:center;justify-content:center;text-align:center;pointer-events:auto}
   .touchBtn.on{background:rgba(105,219,79,.55)}
   #btnJump{right:24px;bottom:calc(38px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:84px;height:84px}
+  /* forgiving hit areas: a thumb landing just off the button still
+     hits it instead of starting a camera drag that steers the run */
+  #btnJump::after{content:"";position:absolute;inset:-16px;border-radius:50%}
+  #btnCam::after{content:"";position:absolute;inset:-12px;border-radius:50%}
   #btnCam{position:fixed;z-index:7;right:12px;top:calc(118px + env(safe-area-inset-top,0px));width:54px;height:54px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(10,20,38,.72);color:#fff;display:none;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35);backdrop-filter:blur(4px)}
   #btnCam svg{width:32px;height:32px;display:block;margin:0 auto}
   #btnCam .camBadge{position:absolute;right:-3px;bottom:-3px;min-width:24px;height:20px;padding:0 4px;border-radius:10px;background:#16263f;border:2px solid rgba(255,255,255,.55);font:900 11px/16px inherit;color:#cfe3ff}
@@ -1581,11 +1586,11 @@ var keys={};
 // chasing prey as a zombie, flicking constantly. Now a sharp flick
 // turns promptly and the speed never dips just for changing direction.
 var joyRaw={x:0,y:0},joyVec={x:0,y:0},joyMagSmooth=0;
-var JOY_DEADZONE=0.14;                       // ~8px of thumb travel ignored
+var JOY_DEADZONE=0.09;                       // ~5px of thumb travel ignored
 var JOY_RUN_T=(0.5-JOY_DEADZONE)/(1-JOY_DEADZONE); // shaped magnitude at halfway push
 function joySpeedFactor(m){ // shaped magnitude 0..1 -> speed vs reference pace
   if(m<=0)return 0;
-  if(m<JOY_RUN_T)return Math.pow(m/JOY_RUN_T,1.45); // gentle walk, reaching run pace at halfway
+  if(m<JOY_RUN_T)return Math.pow(m/JOY_RUN_T,1.2); // gentle walk, reaching run pace at halfway
   var u=(m-JOY_RUN_T)/(1-JOY_RUN_T);
   return 1+(SPRINT_FACTOR-1)*Math.pow(u,1.15);      // halfway = run, full push = max sprint
 }
@@ -2024,7 +2029,7 @@ function animateChar(e,dt,speedNorm,zombie){
   // blend smoothly between idle and running so stopping looks natural
   var target=Math.max(0,Math.min(1.25,speedNorm));
   e.animBlend=(e.animBlend===undefined?target:e.animBlend);
-  e.animBlend+=(target-e.animBlend)*Math.min(1,dt*8);
+  e.animBlend+=(target-e.animBlend)*(1-Math.exp(-dt*8));
   var b=e.animBlend;
   e.animPhase+=dt*(2.2+b*(zombie?8.8:9.5));
   var ph=e.animPhase;
@@ -2210,13 +2215,13 @@ function updatePlayer(dt){
     var dot=(joyVec.x*joyTargetX+joyVec.y*joyTargetY)/(vecMag*shapedMag);
     sharpTurn=dot<0.55;
   }
-  var joyTau=rawMag>JOY_DEADZONE?(sharpTurn?0.04:0.10):0.055;
+  var joyTau=rawMag>JOY_DEADZONE?(sharpTurn?0.025:0.05):0.04;
   var joyK=1-Math.exp(-dt/joyTau);
   joyVec.x+=(joyTargetX-joyVec.x)*joyK;
   joyVec.y+=(joyTargetY-joyVec.y)*joyK;
   // Push strength eases on its own, so rotating the stick never makes
   // the speed collapse mid-turn nor drops the locked run direction.
-  var magTau=rawMag>JOY_DEADZONE?0.10:0.055;
+  var magTau=rawMag>JOY_DEADZONE?0.05:0.04;
   joyMagSmooth+=(shapedMag-joyMagSmooth)*(1-Math.exp(-dt/magTau));
   if(joyMagSmooth<0.001)joyMagSmooth=0;
   var joyMag=Math.min(1,joyMagSmooth);
@@ -2404,12 +2409,57 @@ window.addEventListener('keydown',function(e){
 });
 window.addEventListener('keyup',function(e){keys[e.code]=false;});
 
-// camera drag (mouse or touch on right side / canvas)
+// ---------- touch / pointer input ----------
+// Every control owns exactly one pointerId and ignores all others, so
+// joystick + PULAR + eye at the same time never cancel each other, and
+// a stray second finger (or palm) can never steal or zero the stick.
+// Moves/ups are also tracked on window, so a finger that slides off
+// its control — or a pointer capture that fails — keeps working until
+// it actually lifts. Only the owning pointer's up/cancel ends a control.
+var joyBase=document.getElementById('joyBase'),joyKnob=document.getElementById('joyKnob');
+var joyId=null,joyCx=0,joyCy=0,joyMax=56;
+function joyCacheRect(){
+  var r=joyBase.getBoundingClientRect();
+  joyCx=r.left+r.width/2;joyCy=r.top+r.height/2;joyMax=r.width/2-8;
+}
+function joyMove(e){
+  var dx=e.clientX-joyCx,dy=e.clientY-joyCy;
+  var d=Math.hypot(dx,dy);
+  if(d>joyMax){dx*=joyMax/d;dy*=joyMax/d;}
+  joyKnob.style.transform='translate('+dx+'px,'+dy+'px)';
+  joyRaw.x=dx/joyMax;joyRaw.y=-dy/joyMax; // shaped + smoothed in updatePlayer
+}
+function joyGrab(e){
+  if(joyId!==null)return false; // already owned: extra fingers do nothing
+  joyId=e.pointerId;joyCacheRect();
+  try{joyBase.setPointerCapture(e.pointerId);}catch(err){}
+  joyMove(e);
+  return true;
+}
+function joyEnd(e){
+  if(e.pointerId===joyId){joyId=null;joyRaw.x=0;joyRaw.y=0;joyKnob.style.transform='';}
+}
+joyBase.addEventListener('pointerdown',function(e){e.preventDefault();joyGrab(e);});
+joyBase.addEventListener('lostpointercapture',joyEnd);
+
+// camera drag (mouse anywhere; touch only outside the joystick zone,
+// so a left thumb that misses the stick base still drives the stick
+// instead of hijacking the camera and steering the run sideways)
 var dragging=null;
 renderer.domElement.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='touch'&&(state==='playing'||state==='countdown')){
+    // near-miss thumb: within a small margin around the stick base it
+    // still drives the stick; anywhere else on screen is camera drag
+    var jr=joyBase.getBoundingClientRect(),jm=48;
+    if(e.clientX>jr.left-jm&&e.clientX<jr.right+jm&&
+       e.clientY>jr.top-jm&&e.clientY<jr.bottom+jm&&joyGrab(e))return;
+  }
+  if(dragging)return; // one look finger at a time; extras are ignored
   dragging={id:e.pointerId,x:e.clientX,y:e.clientY};
+  try{renderer.domElement.setPointerCapture(e.pointerId);}catch(err){}
 });
 window.addEventListener('pointermove',function(e){
+  if(e.pointerId===joyId)joyMove(e);
   if(dragging&&e.pointerId===dragging.id&&!document.pointerLockElement){
     var lookDx=e.clientX-dragging.x,lookDy=e.clientY-dragging.y;
     if(firstPerson){
@@ -2452,37 +2502,44 @@ window.addEventListener('mousemove',function(e){
     }
   }
 });
-window.addEventListener('pointerup',function(e){
+function pointerDone(e){
+  joyEnd(e);
+  if(dragging&&e.pointerId===dragging.id)dragging=null;
+}
+window.addEventListener('pointerup',pointerDone);
+window.addEventListener('pointercancel',pointerDone);
+renderer.domElement.addEventListener('lostpointercapture',function(e){
   if(dragging&&e.pointerId===dragging.id)dragging=null;
 });
-window.addEventListener('pointercancel',function(){dragging=null;});
-
-// joystick
-var joyBase=document.getElementById('joyBase'),joyKnob=document.getElementById('joyKnob');
-var joyId=null;
-function joyMove(e){
-  var r=joyBase.getBoundingClientRect();
-  var cx=r.left+r.width/2,cy=r.top+r.height/2;
-  var dx=e.clientX-cx,dy=e.clientY-cy;
-  var d=Math.hypot(dx,dy),max=r.width/2-8;
-  if(d>max){dx*=max/d;dy*=max/d;}
-  joyKnob.style.transform='translate('+dx+'px,'+dy+'px)';
-  joyRaw.x=dx/max;joyRaw.y=-dy/max; // shaped + smoothed in updatePlayer
-}
-joyBase.addEventListener('pointerdown',function(e){
-  joyId=e.pointerId;joyBase.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
+// A long press must never open the browser menu/callout mid-run — on
+// Android that cancels the joystick pointer and the character stops
+// obeying until the thumb lifts and touches again.
+window.addEventListener('contextmenu',function(e){
+  if(state==='playing'||state==='countdown')e.preventDefault();
 });
-joyBase.addEventListener('pointermove',function(e){if(e.pointerId===joyId)joyMove(e);});
-function joyEnd(e){
-  if(e.pointerId===joyId){joyId=null;joyRaw.x=0;joyRaw.y=0;joyKnob.style.transform='';}
+// Leaving the app/tab must not leave keys or the stick stuck on.
+function resetInputs(){
+  keys={};dragging=null;joyId=null;jumpId=null;
+  joyRaw.x=0;joyRaw.y=0;joyKnob.style.transform='';
+  btnJump.classList.remove('on');
 }
-joyBase.addEventListener('pointerup',joyEnd);
-joyBase.addEventListener('pointercancel',joyEnd);
+window.addEventListener('blur',resetInputs);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)resetInputs();
+});
 
-var btnJump=document.getElementById('btnJump');
-btnJump.addEventListener('pointerdown',function(e){e.preventDefault();btnJump.classList.add('on');doJump();});
-['pointerup','pointercancel','pointerleave'].forEach(function(ev){
-  btnJump.addEventListener(ev,function(){btnJump.classList.remove('on');});
+var btnJump=document.getElementById('btnJump'),jumpId=null;
+btnJump.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  if(jumpId!==null)return;
+  jumpId=e.pointerId;
+  try{btnJump.setPointerCapture(e.pointerId);}catch(err){}
+  btnJump.classList.add('on');doJump();
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){
+  btnJump.addEventListener(ev,function(e){
+    if(e.pointerId===jumpId){jumpId=null;btnJump.classList.remove('on');}
+  });
 });
 
 document.querySelectorAll('.scen').forEach(function(b){
@@ -2536,7 +2593,12 @@ function toggleCamera(){
   updateCamButton();
   ensureAudio();tone(firstPerson?880:587,0.09,'square',0.06);
 }
-document.getElementById('btnCam').addEventListener('click',toggleCamera);
+// pointerdown, not click: with the joystick thumb held down, a tap on
+// the eye must toggle at once — a click is lost if the finger slides
+// even slightly off the button before lifting.
+document.getElementById('btnCam').addEventListener('pointerdown',function(e){
+  e.preventDefault();toggleCamera();
+});
 document.querySelectorAll('.soundBtn').forEach(function(b){
   b.addEventListener('click',toggleSound);
 });
@@ -3212,7 +3274,7 @@ function updateRemoteEntity(e,dt,isZombieEnt){
   }
   e.heading+=angleDiff(e.th,e.heading)*(1-Math.exp(-dt*12));
   e.char.group.rotation.y=e.heading;
-  e.jumpY=(e.jumpY||0)+((e.tJumpY||0)-(e.jumpY||0))*Math.min(1,dt*14);
+  e.jumpY=(e.jumpY||0)+((e.tJumpY||0)-(e.jumpY||0))*(1-Math.exp(-dt*14));
   e.vy=(e.tJumpY||0)>e.jumpY+0.02?5:-5;
   e.grounded=(e.tJumpY||0)<=0.02;
   e.speed=e.tSpeed||0;
@@ -3226,6 +3288,11 @@ function updateRemoteEntity(e,dt,isZombieEnt){
 function onlineSyncTick(dt){
   if(!online.active||!online.roomRef)return;
   if(state!=='playing'&&state!=='countdown')return;
+  // Fire-and-forget: local movement never waits on the network, and a
+  // sync hiccup must never throw into the frame and skip the render.
+  try{onlineSyncTickInner(dt);}catch(err){}
+}
+function onlineSyncTickInner(dt){
   online.syncPlayerT-=dt;
   if(online.syncPlayerT<=0){
     online.syncPlayerT=0.08; // ~12x per second
@@ -3723,7 +3790,12 @@ var clock=new THREE.Clock(),hudTimer=0;
 function loop(){
   requestAnimationFrame(loop);
   try{
-    var dt=Math.min(clock.getDelta(),0.05);
+    // Real elapsed time, capped at 0.1s so returning from a hidden tab
+    // never teleports anyone. Entity updates below substep this dt, so
+    // a frame-rate dip no longer slows the character in real time
+    // (the old 0.05 cap made him crawl whenever FPS dropped under 20,
+    // which felt like the controls randomly not responding).
+    var dt=Math.min(clock.getDelta(),0.1);
     updateAmbientAudio(dt);
     var t=clock.elapsedTime;
     // flames flicker + fireflies drift
@@ -3773,22 +3845,28 @@ function loop(){
       if(player)playerLight.position.set(player.pos.x,3.2,player.pos.z);
     }else if(state==='countdown'||state==='playing'){
       if(state!=='countdown')elapsed+=dt;
-      if(state==='playing')updatePlayer(dt); // survivor or his zombie form
-      survivors.forEach(function(s){
-        if(s.remoteId){if(s.alive)updateRemoteEntity(s,dt,false);} // friend on another phone
-        else if(s.alive&&!s.isPlayer&&state!=='countdown')updateBot(s,dt);
-        else if(s.alive&&state==='countdown')animateChar(s,dt,0,false);
-      });
-      if(state!=='countdown')zombies.forEach(function(z){
-        if(z===playerZombie)return; // human drives his own zombie
-        if(z.remoteId)updateRemoteEntity(z,dt,true); // friend turned zombie
-        else if(online.active&&!online.isHost)updateRemoteEntity(z,dt,true); // host-simulated NPC
-        else updateZombie(z,dt);
-      });
-      else zombies.forEach(function(z){
-        if(z.remoteId||(online.active&&!online.isHost))updateRemoteEntity(z,dt,true);
-        else animateChar(z,dt,0.2,true);
-      });
+      // Substep movement/AI in chunks of at most ~1/45s: identical
+      // speed and turning at any frame rate, no tunnelling through
+      // obstacles on a slow frame, capped so a weak phone can't spiral.
+      var steps=Math.min(4,Math.max(1,Math.ceil(dt/0.0222))),sdt=dt/steps;
+      for(var stepI=0;stepI<steps;stepI++){
+        if(state==='playing')updatePlayer(sdt); // survivor or his zombie form
+        survivors.forEach(function(s){
+          if(s.remoteId){if(s.alive)updateRemoteEntity(s,sdt,false);} // friend on another phone
+          else if(s.alive&&!s.isPlayer&&state!=='countdown')updateBot(s,sdt);
+          else if(s.alive&&state==='countdown')animateChar(s,sdt,0,false);
+        });
+        if(state!=='countdown')zombies.forEach(function(z){
+          if(z===playerZombie)return; // human drives his own zombie
+          if(z.remoteId)updateRemoteEntity(z,sdt,true); // friend turned zombie
+          else if(online.active&&!online.isHost)updateRemoteEntity(z,sdt,true); // host-simulated NPC
+          else updateZombie(z,sdt);
+        });
+        else zombies.forEach(function(z){
+          if(z.remoteId||(online.active&&!online.isHost))updateRemoteEntity(z,sdt,true);
+          else animateChar(z,sdt,0.2,true);
+        });
+      }
       if(online.active)onlineSyncTick(dt);
 
       if(state==='playing'){
@@ -3841,7 +3919,7 @@ function loop(){
         var targetFov=firstPerson?((focus.speed||0)>8.5?84:78)
           :(focusInside?80:((focus.speed||0)>8?74:62));
         if(Math.abs(camera.fov-targetFov)>0.1){
-          camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*6);
+          camera.fov+=(targetFov-camera.fov)*(1-Math.exp(-dt*6));
           camera.updateProjectionMatrix();
         }
         if(!dragging&&(moveTargetActive||!firstPerson)){
@@ -3942,7 +4020,7 @@ function loop(){
           var cz=focus.pos.z+camDirZ*allowed;
           var cy=1.9+Math.tan(effPitch)*allowed+(focus.jumpY||0)*0.35;
           if(focusInside)cy=Math.min(cy,3.45); // stay under the roof
-          camera.position.lerp(new THREE.Vector3(cx,cy,cz),Math.min(1,dt*16));
+          camera.position.lerp(new THREE.Vector3(cx,cy,cz),1-Math.exp(-dt*16));
           if(shake>0){
             shake-=dt;
             camera.position.x+=rand(-1,1)*shake*0.35;
