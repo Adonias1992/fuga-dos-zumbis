@@ -170,7 +170,7 @@
     <button class="bigBtn" id="btnPlay" type="button">▶ JOGAR</button>
     <button class="ghostBtn soundBtn" id="btnSoundMenu" type="button">🔊 Som ligado</button>
     <p class="controls" id="controlsText">📱 Joystick aponta pra onde correr · <b>a câmera gira e segue atrás de você</b>, olhando pra frente · empurre <b>pouco pra andar devagar e com precisão</b>, até a metade pra correr (ele fica verde correndo) e até o fim pra corrida máxima · botão <b>PULAR</b> pra saltar<br>👁 Toque no <b>ícone de olho</b> pra <b>visão em primeira pessoa</b> estilo Counter-Strike: mira no centro, braços na tela e a <b>visão vira junto pra direção que você correr</b> — virar o joystick pros lados gira a visão pra esse lado, sempre olhando pra onde está indo · parado, arrastar olha ao redor<br>⌨️ WASD/setas apontam a direção · arrastar vira enquanto corre (ou espia parado, e a câmera volta pra trás) · Shift corre · <b>Espaço pula</b> · <b>C</b> ou o olho troca a câmera</p>
-    <p class="controls" id="controlsExtra">🏃 Correndo você é <b>mais rápido que os zumbis</b> em qualquer direção — virar <b>não</b> diminui sua velocidade. 🦘 <b>Pule</b> pra passar por cima das pedras e escapar do toque do zumbi no ar! 🧟 Se um zumbi te tocar, você <b>vira zumbi de verdade</b> — pele verde, braços esticados pra frente, roupa rasgada — <b>e continua no controle</b>, caçando os sobreviventes. 🏠 A cabana no meio da floresta tem <b>3 portas</b> pra atravessar fugindo — mas os zumbis também entram! ⏰ Se a partida passar de <b>1 minuto</b>, aparece um <b>zumbi gigante</b>: 3x maior, mas 2x mais lento.</p>
+    <p class="controls" id="controlsExtra">🏃 Correndo você é <b>mais rápido que os zumbis</b> em qualquer direção — virar <b>não</b> diminui sua velocidade. 🦘 <b>Pule</b> pra passar por cima das pedras e escapar do toque do zumbi no ar! 🧟 Se um zumbi te tocar, você <b>vira zumbi de verdade</b> — pele verde, braços esticados pra frente, roupa rasgada — <b>e continua no controle, respondendo igualzinho ao humano</b>, caçando os sobreviventes. 🏠 A cabana no meio da floresta tem <b>3 portas</b> pra atravessar fugindo — mas os zumbis também entram! ⏰ Se a partida passar de <b>1 minuto</b>, aparece um <b>zumbi gigante</b>: 3x maior, mas 2x mais lento.</p>
     <p class="controls">No modo solo os outros sobreviventes são bots. No <b>online</b>, jogadores de verdade e bots jogam juntos na mesma partida — é só tocar em <b>Jogar online</b>!</p>
     <div class="onlineBox">
       <p class="onlineTitle">🌐 JOGAR ONLINE</p>
@@ -1176,8 +1176,8 @@ function updateScenarioUI(){
     ?'<b>🏙️</b>Fuja pelos becos e contorne os prédios'
     :'<b>🏠</b>Atravesse a cabana pelas portas pra fugir';
   document.getElementById('controlsExtra').innerHTML=city
-    ?'🏃 Correndo você é <b>mais rápido que os zumbis</b> em qualquer direção — virar <b>não</b> diminui sua velocidade. 🦘 <b>Pule</b> pra passar por cima dos carros e escapar do toque do zumbi no ar! 🧟 Se um zumbi te tocar, você <b>vira zumbi de verdade</b> — pele verde, braços esticados pra frente, roupa rasgada — <b>e continua no controle</b>, caçando os sobreviventes. 🏙️ Os <b>becos entre os prédios</b> e as ruas ao redor são suas rotas de fuga — mas os zumbis também sabem o caminho! ⏰ Se a partida passar de <b>1 minuto</b>, aparece um <b>zumbi gigante</b>: 3x maior, mas 2x mais lento.'
-    :'🏃 Correndo você é <b>mais rápido que os zumbis</b> em qualquer direção — virar <b>não</b> diminui sua velocidade. 🦘 <b>Pule</b> pra passar por cima das pedras e escapar do toque do zumbi no ar! 🧟 Se um zumbi te tocar, você <b>vira zumbi de verdade</b> — pele verde, braços esticados pra frente, roupa rasgada — <b>e continua no controle</b>, caçando os sobreviventes. 🏠 A cabana no meio da floresta tem <b>3 portas</b> pra atravessar fugindo — mas os zumbis também entram! ⏰ Se a partida passar de <b>1 minuto</b>, aparece um <b>zumbi gigante</b>: 3x maior, mas 2x mais lento.';
+    ?'🏃 Correndo você é <b>mais rápido que os zumbis</b> em qualquer direção — virar <b>não</b> diminui sua velocidade. 🦘 <b>Pule</b> pra passar por cima dos carros e escapar do toque do zumbi no ar! 🧟 Se um zumbi te tocar, você <b>vira zumbi de verdade</b> — pele verde, braços esticados pra frente, roupa rasgada — <b>e continua no controle, respondendo igualzinho ao humano</b>, caçando os sobreviventes. 🏙️ Os <b>becos entre os prédios</b> e as ruas ao redor são suas rotas de fuga — mas os zumbis também sabem o caminho! ⏰ Se a partida passar de <b>1 minuto</b>, aparece um <b>zumbi gigante</b>: 3x maior, mas 2x mais lento.'
+    :'🏃 Correndo você é <b>mais rápido que os zumbis</b> em qualquer direção — virar <b>não</b> diminui sua velocidade. 🦘 <b>Pule</b> pra passar por cima das pedras e escapar do toque do zumbi no ar! 🧟 Se um zumbi te tocar, você <b>vira zumbi de verdade</b> — pele verde, braços esticados pra frente, roupa rasgada — <b>e continua no controle, respondendo igualzinho ao humano</b>, caçando os sobreviventes. 🏠 A cabana no meio da floresta tem <b>3 portas</b> pra atravessar fugindo — mas os zumbis também entram! ⏰ Se a partida passar de <b>1 minuto</b>, aparece um <b>zumbi gigante</b>: 3x maior, mas 2x mais lento.';
   document.querySelectorAll('.scen').forEach(function(b){
     b.classList.toggle('sel',b.getAttribute('data-scenario')===scenario);
   });
@@ -1574,8 +1574,13 @@ var keys={};
 // halfway already runs, and only a full push reaches max sprint (the
 // top speed itself is unchanged). joyVec eases toward the shaped
 // target every frame, so direction changes turn smoothly instead of
-// snapping with any flick of the thumb.
-var joyRaw={x:0,y:0},joyVec={x:0,y:0};
+// snapping with any flick of the thumb. Push strength (joyMagSmooth)
+// is smoothed separately from direction: flicking the stick to a new
+// side rotates joyVec through near-zero, and when speed read that
+// magnitude the character slowed or stalled mid-turn — worst when
+// chasing prey as a zombie, flicking constantly. Now a sharp flick
+// turns promptly and the speed never dips just for changing direction.
+var joyRaw={x:0,y:0},joyVec={x:0,y:0},joyMagSmooth=0;
 var JOY_DEADZONE=0.14;                       // ~8px of thumb travel ignored
 var JOY_RUN_T=(0.5-JOY_DEADZONE)/(1-JOY_DEADZONE); // shaped magnitude at halfway push
 function joySpeedFactor(m){ // shaped magnitude 0..1 -> speed vs reference pace
@@ -1603,7 +1608,7 @@ function clearEntities(){
   particles.forEach(function(p){scene.remove(p.mesh);});
   survivors=[];zombies=[];particles=[];player=null;spectateTarget=null;
   playerZombie=null;winPending=false;giantSpawned=false;moveTargetActive=false;lastInputMag=0;
-  joyRaw.x=0;joyRaw.y=0;joyVec.x=0;joyVec.y=0;
+  joyRaw.x=0;joyRaw.y=0;joyVec.x=0;joyVec.y=0;joyMagSmooth=0;
   playerFinishPlace=null;playerAliveTime=null;
 }
 function spawnSurvivor(name,isPlayer,x,z,idx,remoteId){
@@ -2021,9 +2026,9 @@ function animateChar(e,dt,speedNorm,zombie){
   e.animBlend=(e.animBlend===undefined?target:e.animBlend);
   e.animBlend+=(target-e.animBlend)*Math.min(1,dt*8);
   var b=e.animBlend;
-  e.animPhase+=dt*(2.2+b*(zombie?6.5:9.5));
+  e.animPhase+=dt*(2.2+b*(zombie?8.8:9.5));
   var ph=e.animPhase;
-  var swing=Math.sin(ph)*(zombie?0.55:0.95)*Math.min(1,b+0.15);
+  var swing=Math.sin(ph)*(zombie?0.78:0.95)*Math.min(1,b+0.15);
   if(zombie){
     // dragging shuffle: legs swing unevenly, body hunched, head lolling
     e.char.legL.rotation.x=swing;
@@ -2190,16 +2195,31 @@ function updatePlayer(dt){
   // releasing still feels responsive). No more instant full speed or
   // instant direction snap from a small thumb movement.
   var rawMag=Math.min(1,Math.hypot(joyRaw.x,joyRaw.y));
-  var joyTargetX=0,joyTargetY=0;
+  var joyTargetX=0,joyTargetY=0,shapedMag=0;
   if(rawMag>JOY_DEADZONE){
-    var shaped=(rawMag-JOY_DEADZONE)/(1-JOY_DEADZONE);
-    joyTargetX=joyRaw.x/rawMag*shaped;
-    joyTargetY=joyRaw.y/rawMag*shaped;
+    shapedMag=(rawMag-JOY_DEADZONE)/(1-JOY_DEADZONE);
+    joyTargetX=joyRaw.x/rawMag*shapedMag;
+    joyTargetY=joyRaw.y/rawMag*shapedMag;
   }
-  var joyK=1-Math.exp(-dt/(rawMag>JOY_DEADZONE?0.10:0.055));
+  // A sharp flick (thumb swung >~55° from where the character is
+  // heading) converges much faster, so he obeys the new side at once;
+  // small adjustments keep the gentle smoothing. Identical for the
+  // survivor and for his zombie form — same code path, no penalties.
+  var vecMag=Math.hypot(joyVec.x,joyVec.y),sharpTurn=false;
+  if(vecMag>0.12&&shapedMag>0.12){
+    var dot=(joyVec.x*joyTargetX+joyVec.y*joyTargetY)/(vecMag*shapedMag);
+    sharpTurn=dot<0.55;
+  }
+  var joyTau=rawMag>JOY_DEADZONE?(sharpTurn?0.04:0.10):0.055;
+  var joyK=1-Math.exp(-dt/joyTau);
   joyVec.x+=(joyTargetX-joyVec.x)*joyK;
   joyVec.y+=(joyTargetY-joyVec.y)*joyK;
-  var joyMag=Math.min(1,Math.hypot(joyVec.x,joyVec.y));
+  // Push strength eases on its own, so rotating the stick never makes
+  // the speed collapse mid-turn nor drops the locked run direction.
+  var magTau=rawMag>JOY_DEADZONE?0.10:0.055;
+  joyMagSmooth+=(shapedMag-joyMagSmooth)*(1-Math.exp(-dt/magTau));
+  if(joyMagSmooth<0.001)joyMagSmooth=0;
+  var joyMag=Math.min(1,joyMagSmooth);
   var ix=kx+joyVec.x,iz=kz+joyVec.y;
   var mag=Math.max(keyMag,joyMag);
   var wantSprint=(keys['ShiftLeft']||keys['ShiftRight']||rawMag>0.5)&&mag>0.04;
@@ -2258,7 +2278,9 @@ function updatePlayer(dt){
   if(wantSprint&&!sprinting)speedFactor=Math.min(speedFactor,0.85); // out of breath
   var speed=ref*speedFactor;
   if(!hasMoveDir)speed=0;
-  if(isZombie&&e.riseT>0)speed*=1-0.65*(e.riseT/0.7);
+  // No zombie movement penalty: the player-driven zombie runs, turns
+  // and answers the stick exactly like the survivor did (riseT only
+  // delays his first grab, never his legs).
   if(hasMoveDir){
     e.pos.x+=moveDirX*speed*dt;e.pos.z+=moveDirZ*speed*dt;
     var diff=angleDiff(ang,e.heading);
@@ -3829,8 +3851,8 @@ function loop(){
           // (Idle in first person, drag-look stays free.)
           var targetHeading=moveTargetActive?moveTargetYaw:focus.heading;
           var yawDiff=angleDiff(targetHeading,camYaw);
-          var yawStep=yawDiff*(1-Math.exp(-dt*9));
-          var maxYawStep=dt*6.5;
+          var yawStep=yawDiff*(1-Math.exp(-dt*11));
+          var maxYawStep=dt*8.0;
           if(yawStep>maxYawStep)yawStep=maxYawStep;
           if(yawStep<-maxYawStep)yawStep=-maxYawStep;
           camYaw+=yawStep;
