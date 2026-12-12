@@ -1573,19 +1573,17 @@ var camYaw=Math.PI,camPitch=0.38,menuAngle=0,firstPerson=false;
 var fpPitch=0,fpSwayX=0,fpSwayY=0; // first-person look elevation + arm sway lag
 var keys={};
 // Joystick feel: joyRaw is where the thumb physically is (knob follows
-// the finger 1:1); joyVec is the smoothed, shaped input the character
-// actually obeys. A small centre dead zone ignores accidental touches,
-// a progressive curve makes a small push walk slowly and precisely,
-// halfway already runs, and only a full push reaches max sprint (the
-// top speed itself is unchanged). joyVec eases toward the shaped
-// target every frame, so direction changes turn smoothly instead of
-// snapping with any flick of the thumb. Push strength (joyMagSmooth)
-// is smoothed separately from direction: flicking the stick to a new
-// side rotates joyVec through near-zero, and when speed read that
-// magnitude the character slowed or stalled mid-turn — worst when
-// chasing prey as a zombie, flicking constantly. Now a sharp flick
-// turns promptly and the speed never dips just for changing direction.
-var joyRaw={x:0,y:0},joyVec={x:0,y:0},joyMagSmooth=0;
+// the finger 1:1) and its ANGLE is obeyed immediately — pulling the
+// stick to the side turns the character to that side at once, with no
+// direction smoothing lagging behind the thumb (that lag made him
+// keep insisting on going forward after a sideways pull). Only the
+// push STRENGTH is smoothed (joyMagSmooth): a small centre dead zone
+// ignores accidental touches, a progressive curve makes a small push
+// walk slowly and precisely, halfway already runs, and only a full
+// push reaches max sprint (the top speed itself is unchanged).
+// Smoothing strength separately also means rotating the stick to a
+// new side never makes the speed collapse mid-turn.
+var joyRaw={x:0,y:0},joyMagSmooth=0;
 var JOY_DEADZONE=0.09;                       // ~5px of thumb travel ignored
 var JOY_RUN_T=(0.5-JOY_DEADZONE)/(1-JOY_DEADZONE); // shaped magnitude at halfway push
 function joySpeedFactor(m){ // shaped magnitude 0..1 -> speed vs reference pace
@@ -1598,8 +1596,18 @@ function joySpeedFactor(m){ // shaped magnitude 0..1 -> speed vs reference pace
 // the way he is running. The joystick/keys point a direction on screen;
 // that direction is locked in world space (moveTargetYaw) so holding the
 // stick to the side runs straight that way while the camera swings
-// behind him, instead of circling forever as the camera rotates.
+// behind him, instead of circling forever as the camera rotates (the
+// desired direction must never be recomputed from the moving camera).
+// Once the camera has settled behind him while the stick is held to a
+// side/back, that settled state is latched (latchOffset/camAtLatch):
+// if the thumb then points somewhere clearly new — most naturally
+// back up, to keep running "forward" on screen — the new pointing is
+// read on screen again (blended in over ~0.18s), instead of the lock
+// undoing the turn and sending him back the way he came.
 var moveTargetYaw=Math.PI,moveTargetActive=false,lastMoveOffset=0;
+var latchOffset=0,camAtLatch=0,latchArmed=false;
+var latchBlending=false,latchBlendFrom=0,latchBlendT=0;
+function resetMoveLatch(){latchArmed=false;latchBlending=false;}
 var lastInputMag=0,lastInputOffset=0;
 var playerZombie=null,winPending=false,giantSpawned=false;
 var playerFinishPlace=null,playerAliveTime=null; // set when the player turns
@@ -1613,7 +1621,8 @@ function clearEntities(){
   particles.forEach(function(p){scene.remove(p.mesh);});
   survivors=[];zombies=[];particles=[];player=null;spectateTarget=null;
   playerZombie=null;winPending=false;giantSpawned=false;moveTargetActive=false;lastInputMag=0;
-  joyRaw.x=0;joyRaw.y=0;joyVec.x=0;joyVec.y=0;joyMagSmooth=0;
+  resetMoveLatch();
+  joyRaw.x=0;joyRaw.y=0;joyMagSmooth=0;
   playerFinishPlace=null;playerAliveTime=null;
 }
 function spawnSurvivor(name,isPlayer,x,z,idx,remoteId){
@@ -1773,7 +1782,7 @@ function startGame(opts){
   player.char.group.visible=true;
   player.nameSprite.visible=false; // clean chase view; bots keep their names
   camYaw=onlineMatch?player.heading:Math.PI;
-  camPitch=0.38;moveTargetYaw=camYaw;moveTargetActive=false;
+  camPitch=0.38;moveTargetYaw=camYaw;moveTargetActive=false;resetMoveLatch();
   if(!onlineMatch){player.heading=camYaw;player.char.group.rotation.y=camYaw;}
   camera.position.set(player.pos.x-Math.sin(camYaw)*5.5,3.45,
     player.pos.z-Math.cos(camYaw)*5.5); // behind the player
@@ -2195,37 +2204,21 @@ function updatePlayer(dt){
   if(keys['KeyA']||keys['ArrowLeft'])kx-=1;
   if(keys['KeyD']||keys['ArrowRight'])kx+=1;
   var keyMag=Math.min(1,Math.hypot(kx,kz));
-  // Shape + smooth the joystick: dead zone first, then joyVec eases
-  // toward the target (a touch quicker to stop than to start/turn, so
-  // releasing still feels responsive). No more instant full speed or
-  // instant direction snap from a small thumb movement.
-  var rawMag=Math.min(1,Math.hypot(joyRaw.x,joyRaw.y));
-  var joyTargetX=0,joyTargetY=0,shapedMag=0;
-  if(rawMag>JOY_DEADZONE){
-    shapedMag=(rawMag-JOY_DEADZONE)/(1-JOY_DEADZONE);
-    joyTargetX=joyRaw.x/rawMag*shapedMag;
-    joyTargetY=joyRaw.y/rawMag*shapedMag;
-  }
-  // A sharp flick (thumb swung >~55° from where the character is
-  // heading) converges much faster, so he obeys the new side at once;
-  // small adjustments keep the gentle smoothing. Identical for the
+  // Shape the push strength: dead zone first, then the progressive
+  // curve. Strength eases briefly (a touch quicker to stop than to
+  // start), so there is no instant full speed from a small thumb
+  // movement and rotating the stick never collapses the speed
+  // mid-turn. The stick ANGLE is not smoothed at all: where the
+  // thumb points is where he runs, immediately. Identical for the
   // survivor and for his zombie form — same code path, no penalties.
-  var vecMag=Math.hypot(joyVec.x,joyVec.y),sharpTurn=false;
-  if(vecMag>0.12&&shapedMag>0.12){
-    var dot=(joyVec.x*joyTargetX+joyVec.y*joyTargetY)/(vecMag*shapedMag);
-    sharpTurn=dot<0.55;
-  }
-  var joyTau=rawMag>JOY_DEADZONE?(sharpTurn?0.025:0.05):0.04;
-  var joyK=1-Math.exp(-dt/joyTau);
-  joyVec.x+=(joyTargetX-joyVec.x)*joyK;
-  joyVec.y+=(joyTargetY-joyVec.y)*joyK;
-  // Push strength eases on its own, so rotating the stick never makes
-  // the speed collapse mid-turn nor drops the locked run direction.
+  var rawMag=Math.min(1,Math.hypot(joyRaw.x,joyRaw.y));
+  var shapedMag=0;
+  if(rawMag>JOY_DEADZONE)shapedMag=(rawMag-JOY_DEADZONE)/(1-JOY_DEADZONE);
   var magTau=rawMag>JOY_DEADZONE?0.05:0.04;
   joyMagSmooth+=(shapedMag-joyMagSmooth)*(1-Math.exp(-dt/magTau));
   if(joyMagSmooth<0.001)joyMagSmooth=0;
   var joyMag=Math.min(1,joyMagSmooth);
-  var ix=kx+joyVec.x,iz=kz+joyVec.y;
+  var ix=kx+joyRaw.x,iz=kz+joyRaw.y;
   var mag=Math.max(keyMag,joyMag);
   var wantSprint=(keys['ShiftLeft']||keys['ShiftRight']||rawMag>0.5)&&mag>0.04;
   var sprinting=wantSprint&&e.stamina>1;
@@ -2241,7 +2234,10 @@ function updatePlayer(dt){
   // clearly different, so holding the stick to the side runs straight
   // that way while the camera swings behind him — never circling.
   // Screen-right is (-cos(camYaw), sin(camYaw)), so ix enters negated.
-  var offset=Math.atan2(-ix,iz);
+  // Inside the dead zone (or keys/stick cancelling out) the angle is
+  // meaningless jitter — keep the last real pointing instead.
+  var offset=(Math.hypot(ix,iz)>0.01&&(keyMag>0||rawMag>JOY_DEADZONE))
+    ?Math.atan2(-ix,iz):lastMoveOffset;
   lastInputMag=mag;lastInputOffset=offset;
   var ang=null,moveDirX=0,moveDirZ=0,hasMoveDir=false;
   // Same scheme in third AND first person: pointing the joystick/keys
@@ -2255,21 +2251,50 @@ function updatePlayer(dt){
       moveTargetYaw=camYaw+offset;
       lastMoveOffset=offset;
       moveTargetActive=true;
+      resetMoveLatch();
+    }else if(latchBlending){
+      // Settled-side latch fired: blend the run direction to the new
+      // screen pointing (camAtLatch + offset) over ~0.18s. The thumb
+      // may keep moving during the blend; the desired direction
+      // follows it and lands exactly on it.
+      latchBlendT+=dt/0.18;
+      var bu=Math.min(1,latchBlendT),bk=bu*bu*(3-2*bu);
+      moveTargetYaw=latchBlendFrom+angleDiff(camAtLatch+offset,latchBlendFrom)*bk;
+      lastMoveOffset=offset;
+      if(bu>=1)latchBlending=false;
     }else{
       // Rotate the locked world direction by however much the stick
       // itself rotated — never recompute it from the moving camera,
-      // which used to overshoot past where the player pointed. With
-      // the smoothed stick this turns the run gradually and exactly
-      // as far as the thumb turned, no further.
+      // which feeds back and overshoots/circles. The raw stick angle
+      // makes a sideways pull turn him the full amount the thumb
+      // turned, at once, and no further.
       var dOff=angleDiff(offset,lastMoveOffset);
-      if(Math.abs(dOff)>0.02){
-        moveTargetYaw+=dOff;
-        lastMoveOffset=offset;
+      var relToCam=angleDiff(moveTargetYaw,camYaw);
+      if(latchArmed&&Math.abs(relToCam)<0.42&&
+         Math.abs(angleDiff(offset,latchOffset))>0.45){
+        // Camera had settled behind him with the stick held to a
+        // side/back, and the thumb now points somewhere clearly new
+        // (e.g. back up to keep running forward on screen): read the
+        // new pointing on screen instead of undoing the turn.
+        latchBlending=true;latchBlendFrom=moveTargetYaw;latchBlendT=0;
+        latchArmed=false;lastMoveOffset=offset;
+      }else{
+        if(Math.abs(dOff)>0.02){
+          moveTargetYaw+=dOff;
+          lastMoveOffset=offset;
+        }
+        // Camera fully settled behind the run direction and thumb
+        // steady: latch this state. Only a side/back hold arms the
+        // screen re-read above; a forward hold needs none.
+        if(Math.abs(relToCam)<0.04&&Math.abs(dOff)<0.02){
+          latchOffset=offset;camAtLatch=camYaw;
+          latchArmed=Math.abs(latchOffset)>0.45;
+        }
       }
     }
     ang=moveTargetYaw;
     moveDirX=Math.sin(ang);moveDirZ=Math.cos(ang);hasMoveDir=true;
-  }else moveTargetActive=false;
+  }else{moveTargetActive=false;resetMoveLatch();}
 
   var ref=zombieRefSpeed();
   // Continuous speed from the progressive curve: small push = slow,
@@ -2289,7 +2314,7 @@ function updatePlayer(dt){
   if(hasMoveDir){
     e.pos.x+=moveDirX*speed*dt;e.pos.z+=moveDirZ*speed*dt;
     var diff=angleDiff(ang,e.heading);
-    e.heading+=diff*(1-Math.exp(-dt*12)); // smooth turn, still prompt
+    e.heading+=diff*(1-Math.exp(-dt*18)); // body whips round to the new side at once
     e.char.group.rotation.y=e.heading;
   }else if(firstPerson){
     // idle in first person: body faces wherever the player is looking,
@@ -2473,7 +2498,7 @@ window.addEventListener('pointermove',function(e){
       if(state==='playing'&&lastInputMag>0.04){
         moveTargetYaw=camYaw+lastInputOffset;
         lastMoveOffset=lastInputOffset;
-        moveTargetActive=true;
+        moveTargetActive=true;resetMoveLatch();
       }
     }else{
       camYaw-=lookDx*0.006;
@@ -2482,7 +2507,7 @@ window.addEventListener('pointermove',function(e){
         // dragging while running steers the character (camera stays behind)
         moveTargetYaw=camYaw+lastInputOffset;
         lastMoveOffset=lastInputOffset;
-        moveTargetActive=true;
+        moveTargetActive=true;resetMoveLatch();
       }
     }
     dragging.x=e.clientX;dragging.y=e.clientY;
@@ -2498,7 +2523,7 @@ window.addEventListener('mousemove',function(e){
     if(state==='playing'&&lastInputMag>0.04){
       moveTargetYaw=camYaw+lastInputOffset; // mouse steers the run
       lastMoveOffset=lastInputOffset;
-      moveTargetActive=true;
+      moveTargetActive=true;resetMoveLatch();
     }
   }
 });
@@ -2572,7 +2597,7 @@ function toggleCamera(){
   if(firstPerson){
     // look exactly where the character is facing, level with the horizon
     if(e){camYaw=e.heading;e.char.group.visible=false;}
-    fpPitch=0;moveTargetActive=false;
+    fpPitch=0;moveTargetActive=false;resetMoveLatch();
     // desktop: capture the mouse like Counter-Strike; if the browser
     // refuses, drag-to-look still works
     if(!document.body.classList.contains('touch')&&renderer.domElement.requestPointerLock){
@@ -2586,7 +2611,7 @@ function toggleCamera(){
       feed('👁 <b>Primeira pessoa!</b> A visão vira junto pra onde você correr');
     }
   }else{
-    camPitch=0.38;moveTargetActive=false;lastInputMag=0;
+    camPitch=0.38;moveTargetActive=false;lastInputMag=0;resetMoveLatch();
     if(e)e.char.group.visible=true;
     if(document.pointerLockElement)document.exitPointerLock();
   }
@@ -3930,7 +3955,7 @@ function loop(){
           var targetHeading=moveTargetActive?moveTargetYaw:focus.heading;
           var yawDiff=angleDiff(targetHeading,camYaw);
           var yawStep=yawDiff*(1-Math.exp(-dt*11));
-          var maxYawStep=dt*8.0;
+          var maxYawStep=dt*10.0;
           if(yawStep>maxYawStep)yawStep=maxYawStep;
           if(yawStep<-maxYawStep)yawStep=-maxYawStep;
           camYaw+=yawStep;
