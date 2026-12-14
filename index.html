@@ -112,6 +112,12 @@
   .playerChip.me{border-color:#35e0ff;color:#bdf1ff}
   .playerChip.host{border-color:#ffd76a}
   .lobbySectionLabel{font-size:11px;font-weight:900;letter-spacing:.12em;color:#a9c2e2;margin:12px 0 6px;text-align:left}
+  .localBtn{pointer-events:auto;width:100%;min-height:54px;margin-top:10px;border:0;border-radius:11px;background:linear-gradient(180deg,#8ee86e,#3f9e2c);color:#0d2b05;font:1000 17px inherit;cursor:pointer;box-shadow:0 5px 0 #2a6b1c,0 9px 16px rgba(0,0,0,.45)}
+  .localBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #2a6b1c}
+  .localBtn:disabled{opacity:.45;cursor:default;transform:none}
+  #localInfo{margin:6px 0 2px;text-align:center}
+  #localQr{width:min(210px,62vw);height:auto;background:#fff;border-radius:12px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  #localJoinInfo{margin-top:9px}
   #authScreen{z-index:12;background:linear-gradient(180deg,rgba(3,6,16,.9),rgba(3,6,16,.96))}
   .googleBtn{pointer-events:auto;width:100%;min-height:58px;margin-top:6px;border:0;border-radius:11px;background:#fff;color:#1f2a3a;font:900 17px inherit;cursor:pointer;box-shadow:0 5px 0 #b9c4d4,0 9px 16px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;gap:11px}
   .googleBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #b9c4d4}
@@ -193,17 +199,35 @@
       <button class="onlineBtn" id="btnPlayOnline" type="button">🌐 Jogar online</button>
       <p class="onlineStatus" id="onlineStatus" aria-live="polite"></p>
     </div>
+    <div class="onlineBox" id="localBox">
+      <p class="onlineTitle">📶 PARTIDA LOCAL — SEM INTERNET</p>
+      <p class="onlineSub">Jogue com amigos <b>perto de você</b>, sem gastar internet: todo mundo no <b>mesmo Wi-Fi</b> ou no <b>ponto de acesso (hotspot)</b> do celular de quem criar. Quem cria mostra um <b>QR code</b> — o amigo escaneia com a câmera e entra direto, <b>sem precisar do APK</b>. Bots completam até 8 sobreviventes.</p>
+      <label class="fieldLabel" for="inputLocalName">SEU NOME NO JOGO</label>
+      <input class="textInput" id="inputLocalName" type="text" maxlength="14" placeholder="Ex.: Adonias" autocomplete="off">
+      <button class="localBtn" id="btnCreateLocal" type="button">📶 Criar partida local (sem internet)</button>
+      <label class="fieldLabel" for="inputLocalIp" style="margin-top:14px">ENTRAR NA PARTIDA DE UM AMIGO — IP DO ANFITRIÃO</label>
+      <input class="textInput" id="inputLocalIp" type="text" placeholder="Ex.: 192.168.0.10" autocomplete="off" inputmode="decimal">
+      <button class="onlineBtn" id="btnJoinLocal" type="button">🚪 Entrar em partida local</button>
+      <button class="ghostBtn hidden" id="btnDiscoverLocal" type="button">🔎 Procurar partida na rede</button>
+      <div id="discoveredHosts"></div>
+      <p class="onlineStatus" id="localStatus" aria-live="polite"></p>
+    </div>
   </div>
 </div>
 
 <div class="overlay hidden" id="waitingScreen">
   <div class="card">
     <div class="moonSq" aria-hidden="true"></div>
-    <p class="onlineTitle" style="font-size:24px;margin-top:10px">🌐 MODO ONLINE</p>
+    <p class="onlineTitle" id="waitingTitle" style="font-size:24px;margin-top:10px">🌐 MODO ONLINE</p>
     <p class="lobbyHint" id="waitingStatus" aria-live="polite">Procurando jogadores…</p>
     <p class="lobbySectionLabel">JOGADORES (<span id="waitingCount">0</span>)</p>
     <div id="waitingPlayers"></div>
-    <p class="controls" style="margin-top:0">A partida <b>começa sozinha</b> em instantes — bots completam até <b>8 sobreviventes</b>, e quem entrar depois cai direto no jogo, no lugar de um bot vivo.</p>
+    <div id="localInfo" class="hidden">
+      <img id="localQr" alt="QR code pra entrar na partida">
+      <p class="lobbyHint" id="localJoinInfo"></p>
+    </div>
+    <button class="bigBtn hidden" id="btnStartLocal" type="button">▶ COMEÇAR PARTIDA</button>
+    <p class="controls" id="waitingHint" style="margin-top:0">A partida <b>começa sozinha</b> em instantes — bots completam até <b>8 sobreviventes</b>, e quem entrar depois cai direto no jogo, no lugar de um bot vivo.</p>
     <button class="ghostBtn" id="btnCancelOnline" type="button">✖ Cancelar</button>
   </div>
 </div>
@@ -219,6 +243,8 @@
     <button class="ghostBtn hidden" id="btnGoogleRedirect" type="button">↪ Entrar pelo outro jeito (redirecionamento)</button>
     <p class="onlineStatus" id="authStatus" aria-live="polite">Verificando sua conta…</p>
     <p id="authDiag" aria-live="polite"></p>
+    <button class="localBtn" id="btnAuthLocal" type="button">📶 Jogar local sem internet (sem login)</button>
+    <p class="onlineSub" style="margin-top:8px">Com amigos no mesmo Wi-Fi ou ponto de acesso. Solo e online continuam pedindo conta Google.</p>
   </div>
 </div>
 
@@ -1801,8 +1827,8 @@ function startGame(opts){
   },650);
   feed(onlineMatch
     ?(opts.lateJoin
-      ?'🌐 Você <b>entrou na partida</b> no lugar de um bot — sobreviva, último vivo vence!'
-      :'🌐 Partida online: <b>'+opts.realCount+' jogador'+(opts.realCount>1?'es':'')+
+      ?'📶 Você <b>entrou na partida</b> no lugar de um bot — sobreviva, último vivo vence!'
+      :(online.local?'📶 Partida local: <b>':'🌐 Partida online: <b>')+opts.realCount+' jogador'+(opts.realCount>1?'es':'')+
        (opts.botCount?' + '+opts.botCount+' bots':'')+'</b> — último vivo vence!')
     :(cityStart
       ?'🏙️ Vocês estão na praça do quarteirão… os zumbis vêm <b>pelas ruas e becos!</b>'
@@ -1841,7 +1867,7 @@ function endGame(mode,winner){ // 'survivor' = last one alive wins, 'zombie' = e
   document.getElementById('statAlive').textContent=mode==='zombie'?'0':rest;
   document.getElementById('btnAgain').textContent='↻ JOGAR DE NOVO';
   document.getElementById('btnMenu').textContent=
-    online.active?'🚪 Sair do online':'🌲🏙️ Trocar de cenário';
+    online.active?(online.local?'🚪 Sair da partida local':'🚪 Sair do online'):'🌲🏙️ Trocar de cenário';
   document.getElementById('endScreen').classList.remove('hidden');
   winSound(mode);
 }
@@ -2675,7 +2701,8 @@ var online={active:false,isHost:false,playerId:null,hostId:null,roomCode:null,
   giantAnnounced:false,syncPlayerT:0,syncZombieT:0,syncStateT:0,
   leaving:false,roomStatus:'',roomCreatedAt:0,startAt:0,autoStartAt:0,
   autoStartTimer:null,waitingTick:null,migrationTimer:null,
-  busyToken:0,autoRetries:0,pendingLateJoin:false};
+  busyToken:0,autoRetries:0,pendingLateJoin:false,
+  local:false,localHostInfo:null};
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g,function(c){
     return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -2943,6 +2970,7 @@ function showWaiting(){
   renderWaiting();
   if(online.waitingTick)clearInterval(online.waitingTick);
   online.waitingTick=setInterval(updateWaitingStatus,250);
+  updateLocalWaitingUI();
   updateWaitingStatus();
 }
 function waitingRealCount(){
@@ -2976,6 +3004,12 @@ function updateWaitingStatus(){
   var el=document.getElementById('waitingStatus');
   if(!el||document.getElementById('waitingScreen').classList.contains('hidden'))return;
   var count=Math.max(1,waitingRealCount());
+  if(online.local){
+    el.innerHTML=online.isHost
+      ?'📶 <b>'+count+' na partida</b> — esperando os amigos entrarem pelo QR code ou pelo IP.'
+      :'📶 <b>'+count+' na partida</b> — esperando o anfitrião começar…';
+    return;
+  }
   var secs=online.startAt?Math.ceil((online.startAt-Date.now())/1000):null;
   var text='🔎 Procurando jogadores… <b>'+count+' na partida</b>';
   if(secs!==null&&secs>0)text+=' · começa em <b>'+secs+'s</b>';
@@ -2985,6 +3019,7 @@ function updateWaitingStatus(){
 }
 function scheduleAutoStart(){
   if(!online.active||!online.isHost||online.roomStatus!=='lobby')return;
+  if(online.local){updateLocalWaitingUI();return;} // local: anfitrião toca em COMEÇAR
   var count=Math.max(1,waitingRealCount());
   var now=Date.now();
   var desired=now+(count>=4?1500:count>=2?4000:8000);
@@ -3101,7 +3136,7 @@ function onPlayersSnapshot(playersObj){
         target.heading=pl.heading||0;
         target.char.group.rotation.y=target.heading;
         if(!pl.isBot)
-          feed('🌐 <b>'+escapeHtml(pl.name)+'</b> entrou na partida!');
+          feed((online.local?'📶':'🌐')+' <b>'+escapeHtml(pl.name)+'</b> entrou na partida!');
       }
       online.matchPlayerCount=Math.max(online.matchPlayerCount,
         survivors.length);
@@ -3211,7 +3246,7 @@ function hostStartOnline(){
       jumpY:0,speed:0,joinedAt:Date.now(),t:Date.now()};
   }
   online.roomRef.update(updates).catch(function(){
-    setOnlineStatus('⚠️ Não consegui começar a partida. Confira sua internet.','err');
+    setOnlineStatus('⚠️ Não consegui começar a partida. Tente de novo.','err');
   });
 }
 function onlineCheckWin(){
@@ -3402,12 +3437,14 @@ function detachOnline(){
 }
 function resetOnlineState(){
   online.active=false;online.isHost=false;online.roomCode=null;
+  online.local=false;online.localHostInfo=null;
   online.roomRef=null;online.playerRef=null;online.lobbyPlayers=[];
   online.matchPlayerCount=0;online.roomStatus='';online.leaving=false;
   online.startAt=0;online.pendingLateJoin=false;
 }
 function leaveRoom(){
   if(!online.active)return;
+  var wasLocal=online.local,wasHost=online.isHost;
   online.leaving=true;
   detachOnline();
   clearWaitingTimers();
@@ -3421,6 +3458,7 @@ function leaveRoom(){
     }
   }catch(e){}
   resetOnlineState();
+  if(wasLocal)localCleanup(wasHost);
   document.getElementById('waitingScreen').classList.add('hidden');
   document.getElementById('endScreen').classList.add('hidden');
   document.getElementById('startScreen').classList.remove('hidden');
@@ -3428,9 +3466,11 @@ function leaveRoom(){
   firstPerson=false;updateCamButton();
   state='menu';setupMenuPreview();
   setOnlineStatus('');
+  if(wasLocal)setLocalStatus('');
 }
 function roomClosed(msg){
   if(!online.active)return;
+  var wasLocal=online.local,wasHost=online.isHost;
   var wasWaiting=state==='menu';
   online.leaving=true;
   detachOnline();
@@ -3442,20 +3482,22 @@ function roomClosed(msg){
     }
   }catch(e){}
   resetOnlineState();
+  if(wasLocal)localCleanup(wasHost);
   document.getElementById('waitingScreen').classList.add('hidden');
   document.getElementById('endScreen').classList.add('hidden');
   document.getElementById('startScreen').classList.remove('hidden');
   document.body.classList.remove('playing');
   firstPerson=false;updateCamButton();
   state='menu';setupMenuPreview();
-  if(wasWaiting&&online.autoRetries<2){
+  if(wasWaiting&&!wasLocal&&online.autoRetries<2){
     // host left before the match started: find another one automatically
     online.autoRetries++;
     setOnlineStatus('🔎 Procurando outra partida…');
     playOnline(true);
     return;
   }
-  setOnlineStatus('⚠️ '+msg,'err');
+  if(wasLocal)setLocalStatus('⚠️ '+msg,'err');
+  else setOnlineStatus('⚠️ '+msg,'err');
   showBanner('⚠️ PARTIDA ENCERRADA<small>'+escapeHtml(msg)+'</small>');
 }
 document.getElementById('btnPlayOnline').addEventListener('click',function(){playOnline(false);});
@@ -3463,6 +3505,472 @@ document.getElementById('btnCancelOnline').addEventListener('click',function(){l
 document.getElementById('inputName').addEventListener('keydown',function(e){
   if(e.key==='Enter')playOnline(false);
 });
+
+/* ---------- partida local sem internet (mesmo Wi-Fi / hotspot) ----------
+   Um celular com o APK vira o anfitrião: o app sobe um servidor local
+   (HTTP + WebSocket) que serve este mesmo jogo pros amigos — quem
+   escanear o QR code entra pelo navegador, sem APK e sem internet.
+   A sincronização reaproveita EXATAMENTE o modelo do online (anfitrião
+   simula bots, zumbis NPC e gigante; cada jogador sincroniza posição,
+   pulo e transformação), só trocando o transporte: em vez do Firebase,
+   um WebSocket pro celular do anfitrião, que guarda a mesma "árvore"
+   de estado (players/status/scenario/...) e transmite pra todo mundo.
+   Entrada só com nome, sem conta Google. */
+var localNet={ws:null,tree:{},listeners:[],lastFired:{}};
+function localBridge(){
+  return (typeof window.AndroidApp!=='undefined'&&window.AndroidApp)?window.AndroidApp:null;
+}
+function setLocalStatus(msg,kind){
+  var el=document.getElementById('localStatus');
+  if(el){el.textContent=msg||'';el.className='onlineStatus'+(kind?' '+kind:'');}
+}
+function localClone(v){
+  return v===undefined?null:JSON.parse(JSON.stringify(v));
+}
+function localGetPath(path){
+  if(!path)return localNet.tree;
+  var node=localNet.tree,parts=path.split('/');
+  for(var i=0;i<parts.length;i++){
+    if(!node||typeof node!=='object')return null;
+    node=node[parts[i]];
+  }
+  return node===undefined?null:node;
+}
+function localSetPath(path,value){
+  if(!path){localNet.tree=(value&&typeof value==='object')?localClone(value):{};return;}
+  var parts=path.split('/').filter(function(p){return p;});
+  var node=localNet.tree;
+  for(var i=0;i<parts.length-1;i++){
+    if(!node[parts[i]]||typeof node[parts[i]]!=='object')node[parts[i]]={};
+    node=node[parts[i]];
+  }
+  var last=parts[parts.length-1];
+  if(value===null||value===undefined)delete node[last];
+  else node[last]=localClone(value);
+}
+function localSnapshot(path){
+  var v=localClone(localGetPath(path));
+  return{val:function(){return v;},exists:function(){return v!==null;}};
+}
+function localFireListeners(){
+  localNet.listeners.slice().forEach(function(l){
+    var cur=JSON.stringify(localGetPath(l.path));
+    if(localNet.lastFired[l.path]!==cur){
+      localNet.lastFired[l.path]=cur;
+      try{l.fn(localSnapshot(l.path));}catch(e){}
+    }
+  });
+}
+function localSend(msg){
+  if(localNet.ws&&localNet.ws.readyState===1){
+    try{localNet.ws.send(JSON.stringify(msg));}catch(e){}
+  }
+}
+/* Referência estilo Firebase (child/set/update/remove/once/on/
+   onDisconnect) falando com o servidor local — é isso que permite
+   reaproveitar toda a lógica de partida do modo online. */
+function LocalRef(path){this.path=path||'';}
+LocalRef.prototype.child=function(p){
+  return new LocalRef(this.path?this.path+'/'+p:p);
+};
+LocalRef.prototype.set=function(value){
+  localSetPath(this.path,value);
+  localSend({type:'set',path:this.path,value:value===undefined?null:value});
+  localFireListeners();
+  return Promise.resolve();
+};
+LocalRef.prototype.update=function(obj){
+  var self=this;
+  Object.keys(obj||{}).forEach(function(k){
+    localSetPath(self.path?self.path+'/'+k:k,obj[k]);
+  });
+  localSend({type:'update',path:this.path,value:obj});
+  localFireListeners();
+  return Promise.resolve();
+};
+LocalRef.prototype.remove=function(){return this.set(null);};
+LocalRef.prototype.once=function(){
+  return Promise.resolve(localSnapshot(this.path));
+};
+LocalRef.prototype.on=function(ev,fn){
+  localNet.listeners.push({path:this.path,fn:fn});
+  localNet.lastFired[this.path]=JSON.stringify(localGetPath(this.path));
+  try{fn(localSnapshot(this.path));}catch(e){}
+};
+LocalRef.prototype.off=function(){
+  var p=this.path;
+  localNet.listeners=localNet.listeners.filter(function(l){return l.path!==p;});
+};
+LocalRef.prototype.onDisconnect=function(){
+  var p=this.path;
+  return{
+    remove:function(){localSend({type:'onDisconnect',path:p,action:'remove'});},
+    update:function(v){localSend({type:'onDisconnect',path:p,action:'update',value:v});},
+    cancel:function(){localSend({type:'onDisconnectCancel',path:p});}
+  };
+};
+function connectLocal(host,port){
+  return new Promise(function(resolve,reject){
+    var ws;
+    try{ws=new WebSocket('ws://'+host+':'+port+'/');}
+    catch(e){reject(e);return;}
+    localNet.ws=ws;localNet.tree={};localNet.listeners=[];localNet.lastFired={};
+    var settled=false;
+    var timer=setTimeout(function(){
+      if(!settled){settled=true;try{ws.close();}catch(e){}
+        reject(new Error('tempo esgotado'));}
+    },6000);
+    ws.onmessage=function(ev){
+      var msg;
+      try{msg=JSON.parse(ev.data);}catch(e){return;}
+      if(msg&&msg.type==='tree'){
+        localNet.tree=msg.value||{};
+        localFireListeners();
+        if(!settled){settled=true;clearTimeout(timer);resolve(ws);}
+      }
+    };
+    ws.onerror=function(){
+      if(!settled){settled=true;clearTimeout(timer);reject(new Error('conexão recusada'));}
+    };
+    ws.onclose=function(){
+      if(!settled){settled=true;clearTimeout(timer);reject(new Error('conexão fechada'));return;}
+      if(localNet.ws===ws&&online.active&&online.local&&!online.leaving){
+        roomClosed('A conexão com o anfitrião caiu — partida encerrada.');
+      }
+    };
+  });
+}
+function enterLocalRoom(isHost,idx,hostId,opts){
+  opts=opts||{};
+  online.active=true;online.local=true;online.isHost=isHost;
+  online.roomCode='local';online.db=null;online.hostId=hostId;online.myIdx=idx;
+  online.leaving=false;online.roomStatus=isHost?'lobby':'';
+  online.roomCreatedAt=Date.now();online.matchStartedAt=0;
+  online.winnerShownFor=0;online.zombieSeq=0;
+  online.startAt=0;online.autoStartAt=0;
+  online.pendingLateJoin=!!opts.lateJoin;
+  online.roomRef=new LocalRef('');
+  online.playerRef=online.roomRef.child('players/'+online.playerId);
+  if(!opts.skipPlayerSet){
+    var spawns=ONLINE_SPAWNS[scenario==='city'?'city':'forest'];
+    var sp=spawns[idx%spawns.length];
+    online.playerRef.set({name:online.myName,photo:null,idx:idx,alive:true,zombie:false,
+      x:sp[0],z:sp[1],heading:Math.PI,jumpY:0,speed:0,
+      joinedAt:Date.now(),t:Date.now()});
+  }
+  online.playerRef.onDisconnect().remove();
+  if(isHost)online.roomRef.onDisconnect().update({status:'closed',closedAt:Date.now()});
+  function listen(ref,fn){ref.on('value',fn);online.refs.push(ref);}
+  listen(online.roomRef.child('players'),function(snap){onPlayersSnapshot(snap.val()||{});});
+  listen(online.roomRef.child('status'),function(snap){onRoomStatus(snap.val());});
+  listen(online.roomRef.child('scenario'),function(snap){
+    var v=snap.val();
+    if(v&&v!==scenario)setScenario(v);
+  });
+  listen(online.roomRef.child('difficulty'),function(snap){
+    var v=snap.val();
+    if(v&&DIFFS[v]&&v!==difficulty){difficulty=v;syncDifficultyUI();}
+  });
+  listen(online.roomRef.child('winner'),function(snap){onWinner(snap.val());});
+  listen(online.roomRef.child('host'),function(snap){online.hostId=snap.val();});
+  listen(online.roomRef.child('startAt'),function(snap){
+    online.startAt=snap.val()||0;
+  });
+  if(!isHost){
+    listen(online.roomRef.child('zombies'),function(snap){onZombiesSnapshot(snap.val()||{});});
+    listen(online.roomRef.child('state'),function(snap){
+      var v=snap.val();
+      if(v&&typeof v.elapsed==='number'&&(state==='playing'||state==='countdown')&&
+         Math.abs(elapsed-v.elapsed)>0.35)elapsed=v.elapsed;
+    });
+  }
+  setLocalStatus('');
+  if(opts.lateJoin){
+    setLocalStatus('📶 Entrando na partida…');
+    return;
+  }
+  showWaiting();
+  tone(880,0.12,'sine',0.08,1174);
+}
+function localChosenName(){
+  var input=document.getElementById('inputLocalName');
+  var name=(input?input.value:'').trim().slice(0,14);
+  if(name){
+    try{localStorage.setItem('fzLocalName',name);}catch(e){}
+  }
+  return name;
+}
+function createLocalMatch(){
+  if(online.active)return;
+  ensureAudio();
+  var name=localChosenName();
+  if(!name){
+    setLocalStatus('✏️ Digite seu nome primeiro.','err');
+    document.getElementById('inputLocalName').focus();
+    return;
+  }
+  var bridge=localBridge();
+  if(!bridge||!bridge.startServer){
+    setLocalStatus('⚠️ Criar partida local precisa do APK do jogo (é ele que vira o servidor pros amigos). '+
+      'Pra entrar na partida de um amigo pelo navegador, é só escanear o QR code que aparece no celular dele.','err');
+    return;
+  }
+  var info=null;
+  try{info=JSON.parse(bridge.startServer(name));}catch(e){}
+  if(!info||!info.ok){
+    setLocalStatus('⚠️ Não consegui ligar o servidor local'+
+      (info&&info.error?' ('+info.error+')':'')+
+      '. Confira se o Wi-Fi ou o ponto de acesso está ligado e tente de novo.','err');
+    return;
+  }
+  online.myName=name;online.myPhoto=null;
+  online.playerId=genPlayerId();
+  online.localHostInfo=info;
+  setLocalStatus('📶 Ligando a partida local…');
+  connectLocal('127.0.0.1',info.port).then(function(){
+    var now=Date.now();
+    new LocalRef('').set({host:online.playerId,status:'lobby',scenario:scenario,
+      difficulty:difficulty,createdAt:now,startedAt:0,startAt:0,
+      winner:null,zombies:null,state:{elapsed:0}});
+    enterLocalRoom(true,0,online.playerId,{});
+  }).catch(function(){
+    try{bridge.stopServer();}catch(e){}
+    online.localHostInfo=null;
+    setLocalStatus('⚠️ Não consegui conectar no servidor do próprio celular. Tente de novo.','err');
+  });
+}
+function parseLocalHost(raw){
+  var s=String(raw||'').trim();
+  s=s.replace(/^https?:\/\//i,'').split('/')[0].split('?')[0];
+  var parts=s.split(':');
+  var host=(parts[0]||'').trim();
+  var port=parseInt(parts[1],10);
+  if(!port||port<1||port>65535)port=8765;
+  if(!/^[A-Za-z0-9.\-]+$/.test(host))return null;
+  return{host:host,port:port};
+}
+function joinLocalMatch(rawHost){
+  if(online.active)return;
+  ensureAudio();
+  var name=localChosenName();
+  if(!name){
+    setLocalStatus('✏️ Digite seu nome primeiro.','err');
+    document.getElementById('inputLocalName').focus();
+    return;
+  }
+  var target=parseLocalHost(rawHost);
+  if(!target){
+    setLocalStatus('⚠️ Digite o IP que aparece na tela do anfitrião (ex.: 192.168.0.10) '+
+      'ou escaneie o QR code dele com a câmera.','err');
+    return;
+  }
+  try{localStorage.setItem('fzLocalIp',target.host);}catch(e){}
+  online.myName=name;online.myPhoto=null;
+  online.playerId=genPlayerId();
+  setLocalStatus('📶 Conectando em '+target.host+'…');
+  connectLocal(target.host,target.port).then(function(){
+    var tree=localNet.tree||{};
+    function fail(msg){
+      try{localNet.ws.close();}catch(e){}
+      localNet.ws=null;
+      setLocalStatus('⚠️ '+msg,'err');
+    }
+    if(!tree.status||tree.status==='closed'){
+      fail('Não achei partida aberta nesse celular. Peça pro anfitrião tocar em '+
+        '"Criar partida local" e deixar a tela do QR code aberta.');
+      return;
+    }
+    if(tree.status==='ended'){
+      fail('Essa partida acabou agora há pouco. Espere o anfitrião voltar pra sala de espera e tente de novo.');
+      return;
+    }
+    if(tree.scenario)setScenario(tree.scenario);
+    if(tree.difficulty&&DIFFS[tree.difficulty]){difficulty=tree.difficulty;syncDifficultyUI();}
+    var players=tree.players||{};
+    var spawns=ONLINE_SPAWNS[scenario==='city'?'city':'forest'];
+    if(tree.status==='playing'){
+      // entra no lugar de um bot vivo, igual ao online
+      var botId=null;
+      Object.keys(players).forEach(function(id){
+        var p=players[id];
+        if(!botId&&p&&p.isBot&&p.alive!==false&&!p.zombie)botId=id;
+      });
+      if(!botId){
+        fail('A partida já começou e não tem bot vivo pra você substituir. '+
+          'Espere a próxima partida começar.');
+        return;
+      }
+      var bot=players[botId];
+      new LocalRef('players/'+botId).remove();
+      new LocalRef('players/'+online.playerId).set({name:name,photo:null,idx:bot.idx,
+        alive:true,zombie:false,x:bot.x,z:bot.z,heading:bot.heading||Math.PI,
+        jumpY:0,speed:0,joinedAt:Date.now(),t:Date.now()});
+      enterLocalRoom(false,bot.idx,tree.host,{skipPlayerSet:true,lateJoin:true});
+      return;
+    }
+    // sala de espera: pega o menor lugar livre
+    var used={},reals=0;
+    Object.keys(players).forEach(function(id){
+      if(players[id]){used[players[id].idx]=true;if(!players[id].isBot)reals++;}
+    });
+    if(reals>=ONLINE_TOTAL){
+      fail('A partida já está cheia (8 jogadores).');
+      return;
+    }
+    var idx=0;while(used[idx])idx++;
+    var sp=spawns[idx%spawns.length];
+    new LocalRef('players/'+online.playerId).set({name:name,photo:null,idx:idx,
+      alive:true,zombie:false,x:sp[0],z:sp[1],heading:Math.PI,jumpY:0,speed:0,
+      joinedAt:Date.now(),t:Date.now()});
+    enterLocalRoom(false,idx,tree.host,{skipPlayerSet:true});
+  }).catch(function(){
+    setLocalStatus('⚠️ Não consegui conectar em '+target.host+'. Confira: vocês estão no '+
+      'mesmo Wi-Fi (ou no ponto de acesso do anfitrião)? O IP está igual ao da tela dele?','err');
+  });
+}
+function updateLocalWaitingUI(){
+  var info=document.getElementById('localInfo');
+  var startBtn=document.getElementById('btnStartLocal');
+  var title=document.getElementById('waitingTitle');
+  var hint=document.getElementById('waitingHint');
+  if(!info||!startBtn)return;
+  if(!online.active||!online.local){
+    info.classList.add('hidden');
+    startBtn.classList.add('hidden');
+    if(title)title.textContent='🌐 MODO ONLINE';
+    if(hint)hint.innerHTML='A partida <b>começa sozinha</b> em instantes — bots completam até <b>8 sobreviventes</b>, e quem entrar depois cai direto no jogo, no lugar de um bot vivo.';
+    return;
+  }
+  if(title)title.textContent='📶 PARTIDA LOCAL — SEM INTERNET';
+  info.classList.remove('hidden');
+  var qr=document.getElementById('localQr');
+  var joinInfo=document.getElementById('localJoinInfo');
+  if(online.isHost){
+    var hostInfo=online.localHostInfo||{};
+    if(qr){
+      if(hostInfo.qr){qr.src=hostInfo.qr;qr.style.display='';}
+      else qr.style.display='none';
+    }
+    if(joinInfo)joinInfo.innerHTML=
+      '📷 Amigo escaneia o <b>QR code</b> com a câmera e entra direto (sem APK, sem internet) — '+
+      'todo mundo no <b>mesmo Wi-Fi</b> ou no seu <b>ponto de acesso</b>.<br>'+
+      'Ou ele digita este IP no jogo: <b style="font-size:17px">'+
+      escapeHtml(hostInfo.ip||'?')+'</b>'+(hostInfo.port&&hostInfo.port!==8765?':'+hostInfo.port:'');
+    if(hint)hint.innerHTML='Quando todo mundo entrar, toque em <b>COMEÇAR PARTIDA</b> — '+
+      'bots completam até <b>8 sobreviventes</b>, e quem chegar depois cai direto no jogo, no lugar de um bot vivo.';
+    startBtn.classList.remove('hidden');
+    startBtn.disabled=false;
+  }else{
+    if(qr)qr.style.display='none';
+    if(joinInfo)joinInfo.innerHTML='✅ Você entrou! Esperando o anfitrião começar a partida…';
+    if(hint)hint.innerHTML='Bots completam até <b>8 sobreviventes</b>. Último vivo vence — quem virar zumbi caça os vivos!';
+    startBtn.classList.add('hidden');
+  }
+}
+function localCleanup(wasHost){
+  var info=document.getElementById('localInfo');
+  var startBtn=document.getElementById('btnStartLocal');
+  if(info)info.classList.add('hidden');
+  if(startBtn)startBtn.classList.add('hidden');
+  if(localNet.ws){
+    var ws=localNet.ws;localNet.ws=null;
+    try{ws.close();}catch(e){}
+  }
+  localNet.tree={};localNet.listeners=[];localNet.lastFired={};
+  if(wasHost){
+    var bridge=localBridge();
+    if(bridge&&bridge.stopServer){try{bridge.stopServer();}catch(e){}}
+  }
+}
+window.__fzDiscovered=function(json){
+  var hosts=[];
+  try{hosts=JSON.parse(json)||[];}catch(e){}
+  var box=document.getElementById('discoveredHosts');
+  if(!box)return;
+  box.innerHTML='';
+  if(!hosts.length){
+    setLocalStatus('🔎 Nenhuma partida encontrada na rede. Confira se o anfitrião já criou a '+
+      'partida e se vocês estão no mesmo Wi-Fi/ponto de acesso — ou digite o IP dele.','err');
+    return;
+  }
+  setLocalStatus('🔎 Achei '+hosts.length+' partida(s) — toque pra entrar:','ok');
+  hosts.forEach(function(h){
+    var b=document.createElement('button');
+    b.type='button';b.className='ghostBtn';
+    b.textContent='📶 Partida de '+(h.name||'anfitrião')+' ('+h.ip+')';
+    b.addEventListener('click',function(){
+      document.getElementById('inputLocalIp').value=h.ip;
+      joinLocalMatch(h.ip+(h.port&&h.port!==8765?':'+h.port:''));
+    });
+    box.appendChild(b);
+  });
+};
+window.__fzBack=function(){
+  if(online.active){leaveRoom();return true;}
+  return false;
+};
+(function initLocalUI(){
+  var nameInput=document.getElementById('inputLocalName');
+  var ipInput=document.getElementById('inputLocalIp');
+  try{
+    var savedName=localStorage.getItem('fzLocalName');
+    if(savedName&&nameInput)nameInput.value=savedName;
+    var savedIp=localStorage.getItem('fzLocalIp');
+    if(savedIp&&ipInput)ipInput.value=savedIp;
+  }catch(e){}
+  document.getElementById('btnCreateLocal')
+    .addEventListener('click',createLocalMatch);
+  document.getElementById('btnJoinLocal')
+    .addEventListener('click',function(){joinLocalMatch(ipInput?ipInput.value:'');});
+  if(ipInput)ipInput.addEventListener('keydown',function(e){
+    if(e.key==='Enter')joinLocalMatch(ipInput.value);
+  });
+  var discoverBtn=document.getElementById('btnDiscoverLocal');
+  var bridge=localBridge();
+  if(discoverBtn&&bridge&&bridge.discoverHosts){
+    discoverBtn.classList.remove('hidden');
+    discoverBtn.addEventListener('click',function(){
+      setLocalStatus('🔎 Procurando partida na rede…');
+      try{bridge.discoverHosts();}catch(e){
+        setLocalStatus('⚠️ Não consegui procurar na rede. Digite o IP do anfitrião.','err');
+      }
+    });
+  }
+  document.getElementById('btnStartLocal')
+    .addEventListener('click',function(){
+      this.disabled=true;
+      hostStartOnline();
+    });
+  document.getElementById('btnAuthLocal')
+    .addEventListener('click',function(){
+      window.__fzLocalOnly=true;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+      setTimeout(function(){
+        var box=document.getElementById('localBox');
+        if(box)box.scrollIntoView({behavior:'smooth',block:'start'});
+      },60);
+    });
+  // Convidado que abriu pelo QR code do anfitrião: cai direto no
+  // fluxo local, só pedindo o nome (sem login, sem internet).
+  var isGuestPage=/[?&]local=guest/.test(window.location.search)||
+    (window.location.port==='8765'&&
+     /^\d{1,3}(\.\d{1,3}){3}$/.test(window.location.hostname));
+  if(isGuestPage){
+    window.__fzLocalOnly=true;
+    document.getElementById('authScreen').classList.add('hidden');
+    if(ipInput)ipInput.value=window.location.hostname;
+    setLocalStatus('📶 Você entrou pelo QR code do anfitrião! Digite seu nome e toque em '+
+      '"Entrar em partida local".','ok');
+    setTimeout(function(){
+      var box=document.getElementById('localBox');
+      if(box)box.scrollIntoView({block:'start'});
+      if(nameInput&&!nameInput.value)nameInput.focus();
+    },60);
+  }
+})();
+
+
 
 
 /* ---------- Google sign-in gate (Firebase Authentication) ----------
@@ -3612,6 +4120,7 @@ function handleAuthError(err,attemptId){
 }
 function updateAuthUI(){
   if(currentUser){
+    window.__fzLocalOnly=false;
     authPendingFlow=null;
     if(authCheckTimer){clearTimeout(authCheckTimer);authCheckTimer=null;}
     if(authAttemptTimer){clearTimeout(authAttemptTimer);authAttemptTimer=null;}
@@ -3632,6 +4141,12 @@ function updateAuthUI(){
     setAuthStatus('');
     setAuthDiag('');
   }else{
+    if(window.__fzLocalOnly||online.local){
+      // partida local não pede conta Google: não mostra o portão
+      // nem derruba a partida quando o estado de login resolve vazio
+      document.getElementById('authScreen').classList.add('hidden');
+      return;
+    }
     online.myPhoto=null;
     document.getElementById('accountRow').classList.remove('show');
     document.getElementById('inputName').value='';
