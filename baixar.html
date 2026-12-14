@@ -191,7 +191,7 @@
 
     <div class="cta">
       <a class="btn-download" href="FugaDosZumbis.apk" download>⬇ Baixar o APK</a>
-      <p class="meta">Android 8.0+ &bull; 2,8 MB &bull; Versão 1.3 (jogo v1.2.0) &bull; Grátis</p>
+      <p class="meta">Android 8.0+ &bull; 2,8 MB &bull; Versão <span class="game-version">1.3.0</span> &bull; Grátis</p>
       <a class="btn-play" href="https://tinyurl.com/fuga-dos-zumbis">▶ Jogar no navegador</a>
     </div>
 
@@ -213,8 +213,8 @@
       </article>
       <article class="card">
         <span class="emoji" aria-hidden="true">🗺️</span>
-        <h3>2 cenários</h3>
-        <p><strong>Floresta</strong> à noite, com uma grande cabana de madeira pra atravessar correndo, e <strong>Quarteirão</strong> com ruas, becos, praça e carros estacionados.</p>
+        <h3>Cenários variados</h3>
+        <p>Fuja pela <strong>Floresta</strong> à noite, com uma grande cabana de madeira pra atravessar correndo, e pelo <strong>Quarteirão</strong>, com ruas, becos, praça e carros estacionados — e novos cenários chegando em breve.</p>
       </article>
       <article class="card">
         <span class="emoji" aria-hidden="true">🧟</span>
@@ -261,14 +261,31 @@
   <div class="final-cta">
     <p>Pronto pra correr?</p>
     <a class="btn-download" href="FugaDosZumbis.apk" download>⬇ Baixar o APK</a>
-    <p class="meta" style="margin-top:14px;">Android 8.0+ &bull; 2,8 MB &bull; Versão 1.3 (jogo v1.2.0) &bull; Grátis</p>
+    <p class="meta" style="margin-top:14px;">Android 8.0+ &bull; 2,8 MB &bull; Versão <span class="game-version">1.3.0</span> &bull; Grátis</p>
   </div>
 
   <footer>
     <p>🧟 Fuga dos Zumbis — feito para jogar com amigos</p>
-    <p>App versão 1.3 &bull; Jogo v1.2.0 &bull; <a href="https://tinyurl.com/fuga-dos-zumbis" style="color:#9dff8f;">Jogar no navegador</a></p>
+    <p>Versão <span class="game-version">1.3.0</span> &bull; <a href="https://tinyurl.com/fuga-dos-zumbis" style="color:#9dff8f;">Jogar no navegador</a></p>
   </footer>
 
 </div>
+<script>
+// Versão única: a página lê a versão atual do version.json (mesmo arquivo
+// que o app consulta), então app, navegador e página mostram sempre o
+// mesmo número. Se a leitura falhar, fica o texto padrão do HTML.
+(function () {
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (data) {
+      if (data && data.version) {
+        document.querySelectorAll('.game-version').forEach(function (el) {
+          el.textContent = data.version;
+        });
+      }
+    })
+    .catch(function () { /* mantém a versão padrão escrita na página */ });
+})();
+</script>
 </body>
 </html>
