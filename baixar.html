@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fuga dos Zumbis — Baixar o jogo (APK Android)</title>
+<meta name="description" content="Baixe o Fuga dos Zumbis para Android: fuja dos zumbis online com amigos ou sem internet pelo Wi-Fi local. Grátis, com atualizações automáticas pelo app.">
+<meta name="theme-color" content="#07130c">
+<meta property="og:title" content="Fuga dos Zumbis — Baixar o jogo">
+<meta property="og:description" content="Fuja dos zumbis. Seja o último vivo. Online com amigos ou local sem internet, direto do celular.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="wallpaper.jpg">
+<link rel="icon" type="image/png" href="icone.png">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color:#eaf5ec;
+    background:#07130c;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  /* ---------- Fundo ---------- */
+  .bg {
+    position:fixed; inset:-4%;
+    background:url("wallpaper.jpg") center center / cover no-repeat;
+    z-index:-2;
+    animation:slowZoom 40s ease-in-out infinite alternate;
+    will-change:transform;
+  }
+  @keyframes slowZoom {
+    from { transform:scale(1); }
+    to   { transform:scale(1.08); }
+  }
+  .bg-overlay {
+    position:fixed; inset:0; z-index:-1;
+    background:
+      linear-gradient(180deg, rgba(4,12,7,.55) 0%, rgba(4,12,7,.25) 35%, rgba(4,12,7,.72) 75%, rgba(3,9,5,.95) 100%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg { animation:none; }
+    html { scroll-behavior:auto; }
+  }
+  .wrap { max-width:1060px; margin:0 auto; padding:0 20px 56px; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:48px 0 40px;
+  }
+  .icon {
+    width:128px; height:128px; border-radius:28px;
+    box-shadow:0 18px 50px rgba(0,0,0,.65), 0 0 0 3px rgba(140,255,150,.25), 0 0 42px rgba(74,222,128,.45);
+    margin-bottom:26px;
+  }
+  h1 {
+    font-family:"Arial Black", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size:clamp(2.4rem, 9vw, 5.2rem);
+    font-weight:900; letter-spacing:.04em; line-height:1.02;
+    color:#d9ffd9;
+    text-shadow:
+      0 3px 0 #2e7d32,
+      0 6px 0 #1b4d1f,
+      0 10px 28px rgba(0,0,0,.85),
+      0 0 34px rgba(74,222,128,.35);
+    text-transform:uppercase;
+  }
+  h1 .zumbis { color:#7dff8a; }
+  .tagline {
+    margin-top:16px;
+    font-size:clamp(1.05rem, 3.6vw, 1.45rem);
+    font-weight:600; color:#e6f7e8;
+    text-shadow:0 2px 14px rgba(0,0,0,.9);
+  }
+  .tagline small { display:block; margin-top:8px; font-size:.95rem; font-weight:400; color:#c4e3c9; }
+
+  .cta { margin-top:36px; display:flex; flex-direction:column; align-items:center; gap:14px; width:100%; }
+  .btn-download {
+    display:inline-flex; align-items:center; justify-content:center; gap:12px;
+    width:min(460px, 100%);
+    padding:20px 28px;
+    font-size:clamp(1.2rem, 5vw, 1.5rem); font-weight:900; letter-spacing:.03em;
+    color:#062b10; text-decoration:none; text-transform:uppercase;
+    background:linear-gradient(180deg, #9dff8f 0%, #4ade80 55%, #22c55e 100%);
+    border-radius:18px;
+    box-shadow:0 14px 36px rgba(34,197,94,.45), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.18);
+    transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  }
+  .btn-download:hover, .btn-download:focus-visible {
+    transform:translateY(-2px); filter:brightness(1.05);
+    box-shadow:0 20px 44px rgba(34,197,94,.55), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.18);
+  }
+  .btn-download:active { transform:translateY(1px); }
+  .meta {
+    font-size:.95rem; color:#d7efdb; font-weight:600;
+    text-shadow:0 2px 10px rgba(0,0,0,.9);
+  }
+  .btn-play {
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    width:min(460px, 100%); padding:16px 24px;
+    font-size:1.05rem; font-weight:800; color:#eaffea; text-decoration:none;
+    background:rgba(10,30,16,.55);
+    border:2px solid rgba(140,255,150,.55); border-radius:18px;
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    transition:background .15s ease, transform .15s ease;
+  }
+  .btn-play:hover, .btn-play:focus-visible { background:rgba(20,55,28,.7); transform:translateY(-2px); }
+  .scroll-hint { margin-top:44px; font-size:.9rem; color:#bfe6c6; opacity:.85; text-shadow:0 2px 8px rgba(0,0,0,.9); }
+
+  /* ---------- Seções ---------- */
+  section { margin-top:64px; }
+  h2 {
+    text-align:center;
+    font-family:"Arial Black", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size:clamp(1.5rem, 5.5vw, 2.2rem); font-weight:900; letter-spacing:.03em;
+    color:#d9ffd9; text-transform:uppercase;
+    text-shadow:0 3px 0 #1b4d1f, 0 8px 24px rgba(0,0,0,.8);
+    margin-bottom:28px;
+  }
+  .cards {
+    display:grid; gap:16px;
+    grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+  }
+  .card {
+    background:rgba(8,24,13,.58);
+    border:1px solid rgba(140,255,150,.22);
+    border-radius:20px; padding:24px 22px;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 14px 34px rgba(0,0,0,.45);
+  }
+  .card .emoji { font-size:2rem; line-height:1; display:block; margin-bottom:12px; }
+  .card h3 { font-size:1.15rem; margin-bottom:8px; color:#b6ffb9; }
+  .card p { font-size:.98rem; line-height:1.55; color:#e2f3e4; }
+
+  .panel {
+    background:rgba(8,24,13,.62);
+    border:1px solid rgba(140,255,150,.22);
+    border-radius:24px; padding:30px 26px;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 14px 34px rgba(0,0,0,.45);
+    max-width:760px; margin:0 auto;
+  }
+  .steps { list-style:none; counter-reset:passo; display:grid; gap:18px; }
+  .steps li {
+    counter-increment:passo;
+    display:flex; gap:16px; align-items:flex-start;
+    font-size:1.02rem; line-height:1.55; color:#eaf5ec;
+  }
+  .steps li::before {
+    content:counter(passo);
+    flex:0 0 38px; width:38px; height:38px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:1.05rem; color:#062b10;
+    background:linear-gradient(180deg, #9dff8f, #22c55e);
+    border-radius:12px;
+    box-shadow:0 6px 16px rgba(34,197,94,.4);
+  }
+  .steps strong { color:#b6ffb9; }
+  .note { margin-top:20px; font-size:.95rem; line-height:1.55; color:#cdeccd; }
+  .two-col { display:grid; gap:16px; grid-template-columns:1fr; }
+  @media (min-width:860px) { .two-col { grid-template-columns:1fr 1fr; } .two-col .panel { margin:0; } }
+
+  .final-cta { text-align:center; margin-top:72px; }
+  .final-cta p { margin-bottom:22px; font-size:1.1rem; font-weight:600; text-shadow:0 2px 12px rgba(0,0,0,.9); }
+
+  footer {
+    margin-top:72px; text-align:center;
+    font-size:.92rem; color:#b9dcbe; line-height:1.7;
+    text-shadow:0 2px 10px rgba(0,0,0,.9);
+  }
+  @media (max-width:480px) {
+    .icon { width:104px; height:104px; border-radius:24px; }
+    .panel { padding:24px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="bg-overlay" aria-hidden="true"></div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <img class="icon" src="icone.png" alt="Ícone do Fuga dos Zumbis: zumbi pixelado verde sob a lua quadrada" width="512" height="512">
+    <h1>Fuga dos<br><span class="zumbis">Zumbis</span></h1>
+    <p class="tagline">Fuja dos zumbis. Seja o último vivo.
+      <small>Jogadores correm pela floresta e pelo quarteirão à noite — quem o zumbi tocar, vira zumbi também.</small>
+    </p>
+
+    <div class="cta">
+      <a class="btn-download" href="FugaDosZumbis.apk" download>⬇ Baixar o APK</a>
+      <p class="meta">Android 8.0+ &bull; 2,8 MB &bull; Versão 1.3 (jogo v1.2.0) &bull; Grátis</p>
+      <a class="btn-play" href="https://tinyurl.com/fuga-dos-zumbis">▶ Jogar no navegador</a>
+    </div>
+
+    <p class="scroll-hint">▼ Veja como funciona</p>
+  </header>
+
+  <section aria-labelledby="recursos">
+    <h2 id="recursos">O que tem no jogo</h2>
+    <div class="cards">
+      <article class="card">
+        <span class="emoji" aria-hidden="true">🌐</span>
+        <h3>Online com amigos</h3>
+        <p>Entre com sua conta Google e caia direto na partida — sem sala, sem código. Jogadores de verdade e bots jogam juntos, completando até 8 sobreviventes.</p>
+      </article>
+      <article class="card">
+        <span class="emoji" aria-hidden="true">📶</span>
+        <h3>Local sem internet</h3>
+        <p>Um celular cria a partida e os amigos entram pelo QR code, no mesmo Wi-Fi ou no hotspot do anfitrião. Funciona até sem luz, só com a bateria dos celulares — e sem precisar de conta.</p>
+      </article>
+      <article class="card">
+        <span class="emoji" aria-hidden="true">🗺️</span>
+        <h3>2 cenários</h3>
+        <p><strong>Floresta</strong> à noite, com uma grande cabana de madeira pra atravessar correndo, e <strong>Quarteirão</strong> com ruas, becos, praça e carros estacionados.</p>
+      </article>
+      <article class="card">
+        <span class="emoji" aria-hidden="true">🧟</span>
+        <h3>Virou zumbi? Continue caçando</h3>
+        <p>Quem é tocado não sai do jogo: vira zumbi, mantém o controle do personagem e passa a caçar quem ainda está vivo. Sobrou só um? Ele vence na hora.</p>
+      </article>
+      <article class="card">
+        <span class="emoji" aria-hidden="true">👹</span>
+        <h3>Zumbi gigante</h3>
+        <p>Passou de 1 minuto de partida, um zumbi 3x maior aparece — ele é 2x mais lento que os outros, mas ninguém quer ficar no caminho dele.</p>
+      </article>
+      <article class="card">
+        <span class="emoji" aria-hidden="true">🔄</span>
+        <h3>Atualizações automáticas</h3>
+        <p>Versão nova do jogo chega por um aviso dentro do próprio app: é só tocar em atualizar. Nada de baixar e instalar APK de novo a cada novidade.</p>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="instalar">
+    <h2 id="instalar">Como instalar</h2>
+    <div class="two-col">
+      <div class="panel">
+        <ol class="steps">
+          <li><span><strong>Baixe o APK</strong> tocando no botão verde aqui da página.</span></li>
+          <li><span><strong>Toque no arquivo baixado</strong> (FugaDosZumbis.apk) para começar a instalação.</span></li>
+          <li><span>Se o Android pedir, <strong>permita instalar apps desta fonte</strong> — é o aviso normal para apps baixados fora da Play Store.</span></li>
+          <li><span><strong>Abra o jogo e jogue!</strong> As próximas atualizações chegam sozinhas pelo app.</span></li>
+        </ol>
+        <p class="note">Requer Android 8.0 ou mais novo. O jogo é grátis.</p>
+      </div>
+      <div class="panel">
+        <h3 style="color:#b6ffb9; margin-bottom:16px; font-size:1.15rem;">📶 Como jogar sem internet</h3>
+        <ol class="steps">
+          <li><span>O anfitrião abre o app e toca em <strong>“Jogar local sem internet”</strong>, depois em <strong>“Criar partida local”</strong>.</span></li>
+          <li><span>Os amigos conectam no <strong>mesmo Wi-Fi</strong> ou no <strong>hotspot</strong> do celular do anfitrião.</span></li>
+          <li><span>Cada amigo <strong>escaneia o QR code</strong> da tela do anfitrião e entra só com o nome — nem precisa ter o app instalado.</span></li>
+          <li><span>Quando todos estiverem dentro, o anfitrião toca em <strong>“Começar partida”</strong>. Boa fuga!</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="final-cta">
+    <p>Pronto pra correr?</p>
+    <a class="btn-download" href="FugaDosZumbis.apk" download>⬇ Baixar o APK</a>
+    <p class="meta" style="margin-top:14px;">Android 8.0+ &bull; 2,8 MB &bull; Versão 1.3 (jogo v1.2.0) &bull; Grátis</p>
+  </div>
+
+  <footer>
+    <p>🧟 Fuga dos Zumbis — feito para jogar com amigos</p>
+    <p>App versão 1.3 &bull; Jogo v1.2.0 &bull; <a href="https://tinyurl.com/fuga-dos-zumbis" style="color:#9dff8f;">Jogar no navegador</a></p>
+  </footer>
+
+</div>
+</body>
+</html>
