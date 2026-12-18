@@ -1,6 +1,6 @@
 {
-  "version": "1.9.6",
+  "version": "1.9.7",
   "url": "https://adonias1992.github.io/fuga-dos-zumbis/index.html",
-  "sha256": "9df0d885e0f2aa48b53fa1b094dcb1303151e3c519130b2d701b48571f792770",
-  "notes": "A tela inicial mostra somente o nome definido pelo jogador no botão Personagem."
+  "sha256": "6345224ba2cdedf4c86fa2ac30c79eeadc3a8a918f16bed695773e14d6419a29",
+  "notes": "Ícone original do jogo restaurado acima do título, na tela inicial e no login."
 }
