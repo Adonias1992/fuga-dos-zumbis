@@ -1,1 +1,6 @@
-{"version": "1.9.3", "url": "https://adonias1992.github.io/fuga-dos-zumbis/index.html", "sha256": "0978b17633b41c7550bc7ce49e21f950ed748a4f71948cab26f13a2399914c66", "notes": "Nome branco no outdoor e escadas sólidas."}
+{
+  "version": "1.9.4",
+  "url": "https://adonias1992.github.io/fuga-dos-zumbis/index.html",
+  "sha256": "0dceff0499e10e960045026e9830380ef965cefadfe91afe3cfe1e887bdaa74e",
+  "notes": "Novo cenário Terminal Abandonado no modo solo: pátio amplo, ônibus e plataformas. Os outros cenários foram mantidos."
+}
