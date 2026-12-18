@@ -1,6 +1,6 @@
 {
-  "version": "1.9.4",
+  "version": "1.9.5",
   "url": "https://adonias1992.github.io/fuga-dos-zumbis/index.html",
-  "sha256": "0dceff0499e10e960045026e9830380ef965cefadfe91afe3cfe1e887bdaa74e",
-  "notes": "Novo cenário Terminal Abandonado no modo solo: pátio amplo, ônibus e plataformas. Os outros cenários foram mantidos."
+  "sha256": "0864f7580c5da34d4917de8f1bd3a54d12a3553c417d461261f21ef8d6dbdf51",
+  "notes": "Nova aba MAPAS no menu inicial. Selecione um dos sete cenários; o menu mostra o escolhido."
 }
