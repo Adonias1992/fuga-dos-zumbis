@@ -1,6 +1,6 @@
 {
-  "version": "1.9.5",
+  "version": "1.9.6",
   "url": "https://adonias1992.github.io/fuga-dos-zumbis/index.html",
-  "sha256": "0864f7580c5da34d4917de8f1bd3a54d12a3553c417d461261f21ef8d6dbdf51",
-  "notes": "Nova aba MAPAS no menu inicial. Selecione um dos sete cenários; o menu mostra o escolhido."
+  "sha256": "9df0d885e0f2aa48b53fa1b094dcb1303151e3c519130b2d701b48571f792770",
+  "notes": "A tela inicial mostra somente o nome definido pelo jogador no botão Personagem."
 }
