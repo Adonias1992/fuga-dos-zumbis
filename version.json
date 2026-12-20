@@ -1,6 +1,6 @@
 {
-  "version": "1.9.9",
+  "version": "2.0.0",
   "url": "https://adonias1992.github.io/fuga-dos-zumbis/index.html",
-  "sha256": "dd31f2f072ed0254783a5c78e0166f3830b38bb8b8a53cf788b5527a90e7793d",
-  "notes": "Corrigido o carregamento e a seleção da Mansão Abandonada. Os demais mapas foram preservados."
+  "sha256": "c37c4662a46f702c3328db79bc7bd9987009036ee155cf4c54cac0d7d54e4916",
+  "notes": "Mansão Abandonada liberada para partidas online e locais, mantendo o modo solo. Atualize os aparelhos para jogar na mansão."
 }
