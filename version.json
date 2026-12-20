@@ -1,6 +1,6 @@
 {
-  "version": "1.9.8",
+  "version": "1.9.9",
   "url": "https://adonias1992.github.io/fuga-dos-zumbis/index.html",
-  "sha256": "05ccd1995940dd190a20ee693a46a4cdcd829874afa85395487a53b7954a158c",
-  "notes": "Novo mapa Mansão Abandonada: jardins, salas exploráveis, escadas, galeria superior e minimapa (modo solo)."
+  "sha256": "dd31f2f072ed0254783a5c78e0166f3830b38bb8b8a53cf788b5527a90e7793d",
+  "notes": "Corrigido o carregamento e a seleção da Mansão Abandonada. Os demais mapas foram preservados."
 }
