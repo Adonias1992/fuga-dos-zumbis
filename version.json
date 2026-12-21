@@ -1,6 +1,1 @@
-{
-  "version": "2.0.1",
-  "url": "https://adonias1992.github.io/fuga-dos-zumbis/index.html",
-  "sha256": "a43f2d8799bc80d45e73979beb8006f69001ee727ddff760a6f0a30b60ccd368",
-  "notes": "Uma moeda dourada, azul e vermelha em todos os mapas. Poderes de 3 segundos, com contador. Para usar as moedas no multiplayer, atualize todos os aparelhos."
-}
+{"version": "1.9.4", "url": "https://adonias1992.github.io/fuga-dos-zumbis/index.html", "sha256": "7bfcc0bc98fc6458f5b770d08dc7dcea28a03a54ee0fedc9520245ada7d339c2", "notes": "Controles corrigidos: o personagem obedece ao giro do dedo sem precisar soltar o controle."}
